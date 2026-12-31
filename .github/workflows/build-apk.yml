@@ -1,0 +1,72 @@
+name: build-apk
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# CI 侧唯一版本变量；组件版本在 gradle/libs.versions.toml
+# COMPILE_SDK 是 SDK Manager 包名后缀（API 37 起用 minor 版本），
+# 与 gradle/libs.versions.toml 的 compileSdk = "37"（Gradle 侧整数）语义不同，别合并。
+env:
+  JAVA_VERSION: '17'
+  GRADLE_VERSION: '9.9.4'
+  COMPILE_SDK: '37.0'
+  BUILD_TOOLS: '36.0.0'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Android SDK
+        run: |
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          PKGS=("platforms;android-${{ env.COMPILE_SDK }}" \
+                "build-tools;${{ env.BUILD_TOOLS }}" "platform-tools")
+          if ! "$SDKMANAGER" "${PKGS[@]}"; then
+            echo "::error::SDK 组件安装失败，打印可用包辅助诊断:"
+            "$SDKMANAGER" --list 2>/dev/null | grep -i 'platforms;android-\|build-tools;' || true
+            exit 1
+          fi
+
+      - name: Assemble debug APK
+        id: assemble
+        run: |
+          set -o pipefail
+          if gradle :ui:assembleDebug --no-daemon --stacktrace 2>&1 | tee assemble.log; then
+            echo "err=ok" >> "$GITHUB_OUTPUT"
+          else
+            ERR=$(grep -m1 -iE 'error:|FAILURE:|What went wrong|Could not|Unknown property|Unresolved reference' assemble.log | tr -cd '[:alnum:] ._-' | cut -c1-90)
+            echo "err=${ERR:-unknown}" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: assemble-log-${{ steps.assemble.outputs.err }}
+          path: assemble.log
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: fongmi-tv-pages-debug
+          path: ui/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

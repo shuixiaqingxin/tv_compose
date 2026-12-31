@@ -1,0 +1,7 @@
+// 根工程：不写版本号，插件版本来自 gradle/libs.versions.toml 的 [plugins]
+// AGP 9.5.3 起内置 Kotlin（默认/最低 KGP 2.2.10），不再应用 org.jetbrains.kotlin.android；
+// 顶层只声明 compose compiler 插件，版本 >= 2.2.10 时 Gradle 自动把内置 KGP 与该版本对齐。
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.compose.compiler) apply false
+}

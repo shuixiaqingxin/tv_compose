@@ -1,0 +1,39 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
+}
+android {
+    // namespace 与源码包 dev.fongmi.ui(.tv) 对齐旧功能仓 ui 模块，便于日后整目录对接。
+    namespace 'dev.fongmi.ui'
+    compileSdk libs.versions.compileSdk.get().toInteger()
+    buildToolsVersion libs.versions.buildTools.get()
+    defaultConfig {
+        // 独立页面仓：与旧功能仓的 dev.fongmi.tv 分开，避免两个 debug 包覆盖安装冲突。
+        // 全部页面完成回 shuixiaqingxin/TV 对接时，此处收口为 dev.fongmi.tv。
+        applicationId 'dev.fongmi.tv.pages'
+        minSdk libs.versions.minSdk.get().toInteger()
+        targetSdk libs.versions.targetSdk.get().toInteger()
+        versionCode 1
+        versionName '0.1.0'
+    }
+    buildFeatures { compose = true }
+    compileOptions {
+        sourceCompatibility JavaVersion.valueOf("VERSION_" + libs.versions.java.get())
+        targetCompatibility JavaVersion.valueOf("VERSION_" + libs.versions.java.get())
+    }
+}
+dependencies {
+    implementation platform(libs.compose.bom)
+    implementation libs.compose.ui
+    implementation libs.compose.foundation
+    implementation libs.compose.runtime
+    implementation libs.compose.material3
+    implementation libs.compose.icons.core
+    implementation libs.tv.material
+    implementation libs.tv.foundation
+    implementation libs.activity.compose
+    implementation libs.navigation.compose
+    // 预览只作开发对齐手段，不作验收；当前未启用云端出 PNG 工具。
+    debugImplementation libs.compose.ui.tooling
+    debugImplementation libs.compose.ui.tooling.preview
+}

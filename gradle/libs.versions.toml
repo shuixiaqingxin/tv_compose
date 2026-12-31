@@ -1,0 +1,33 @@
+[versions]
+# 唯一版本源 · 换版本只动本文件 [versions] 段 + workflow 顶部 env，不逐模块改。
+# 锁组沿用已由 CI 实证过的 Compose for TV 组合（AGP 9.5.3 内置 Kotlin，RC / alpha 不取）。
+agp              = "9.5.3"
+kotlin           = "2.2.10"
+composeBom       = "2025.02.00"
+tvMaterial       = "1.0.0"
+activityCompose  = "1.10.0"
+navigationCompose = "2.8.8"
+compileSdk       = "37"
+targetSdk        = "37"
+minSdk           = "23"
+buildTools       = "36.0.0"
+java             = "17"
+
+[libraries]
+compose-bom                 = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+compose-ui                  = { group = "androidx.compose.ui", name = "ui" }
+compose-ui-tooling          = { group = "androidx.compose.ui", name = "ui-tooling" }
+compose-ui-tooling-preview  = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+compose-foundation          = { group = "androidx.compose.foundation", name = "foundation" }
+compose-runtime             = { group = "androidx.compose.runtime", name = "runtime" }
+compose-material3           = { group = "androidx.compose.material3", name = "material3" }
+# 只用轻量 core 档，不引 material-icons-extended（约 11k 个图标类，包体与 CI 负担）
+compose-icons-core          = { group = "androidx.compose.material", name = "material-icons-core" }
+tv-material                 = { group = "androidx.tv", name = "tv-material", version.ref = "tvMaterial" }
+tv-foundation               = { group = "androidx.tv", name = "tv-foundation", version.ref = "tvMaterial" }
+activity-compose            = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+navigation-compose          = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+compose-compiler    = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
