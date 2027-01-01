@@ -3,12 +3,14 @@
 > 建立：2027-01-01。对应仓库 `shuixiaqingxin/tv_compose`（public，原先 size 0、无分支无提交）。
 > 定位：**只做页面**。不管后面用啥方式和方案做页面，都先在这里做；**全部页面完成后**，再回 `shuixiaqingxin/TV` 与已完成的功能对接，避免因为做页面破坏之前的工作成果。
 
-## 1. 当前状态：工程骨架，方案未定
+## 1. 当前状态：方案 1 已收口，第一批（顶部壳 + 数据层）已落
 
-- 技术选型已定：**Compose for TV**（AGP 内置 Kotlin + compose compiler + `androidx.tv:tv-material` / `tv-foundation`）。
-- **新界面目标、页结构、导航、主题配色、焦点系统、形态判据、工作方法尚未确定**，本仓不预设，也不自动开工做界面。
-- 仓内只有一个空白起点 `ui/src/main/java/dev/fongmi/ui/tv/MainActivity.kt`：能装能开、能验编译链，没有任何页面形态。
-- 唯一带过来的永久约束是 `docs/behavior_tv.md` 的**七条 TV 交互行为规格**（D-pad 焦点、长按误触、seek 合并、缓冲前隐藏定位预览、双击开菜单、960×540dp 基准、返回键语义）；页面全重做只带行为过去，不带 layout / theme / 焦点框 / 配色 token。
+- 技术选型：**Compose for TV**（AGP 内置 Kotlin + compose compiler + `androidx.tv:tv-material` / `tv-foundation`）。
+- 方案依据：本地工作区的 `页面方案1_owntv样式.md`（R10 收口版）与 `工程参照结论_owntv与557.md`；**借 owntv 的组件层皮肤与页面内形态，不搬 GPLv3 源码、不追它的锁组版本**。
+- 两个口径：**自己做数据、跑可用**（本仓自建 Repository，假数据走通交互）；**组件层 C**（库焦点能力做底座 + 自绘四种焦点态皮肤）。锁组一行不动。
+- 已完成 §5.0 第一批：顶部一行三件（左上站点 chip ｜ 顶部菜单 ｜ 右上时钟）、焦点两区、▲ 到顶落当前页项、◀ 到 chip 且切完回原菜单项、焦点即切页（120ms 节流）、分层 Back 骨架、300ms 静默窗口、960×540dp 几何令牌、自建 Repository 与站点全 App 联动回显。
+- 后续批次：首页 → 片库 → 直播 → 搜索 → 播放 HUD → 设置；每批装包走一遍遥控器。完成线为候选 B（页面层验完 + 对接接口留好 + 跨页总验收四项），闸门过了才回 `TV` 对接。
+- 唯一带过来的永久约束是 `docs/behavior_tv.md` 的**七条 TV 交互行为规格**（D-pad 焦点、长按误触、seek 合并、缓冲前隐藏定位预览、双击开菜单、960×540dp 基准、返回键语义）；layout / theme / 焦点框 / 配色 token 不从旧阶段移植。
 
 ## 2. 硬纪律
 
@@ -41,7 +43,11 @@ gradle/libs.versions.toml         唯一版本源
 ui/                               application 模块（模块名对齐旧功能仓，便于日后对接）
   build.gradle
   src/main/AndroidManifest.xml
-  src/main/java/dev/fongmi/ui/tv/MainActivity.kt   空白起点
+  src/main/java/dev/fongmi/ui/tv/
+    MainActivity.kt       入口，挂 shell/TvApp
+    data/AppRepository.kt 自建数据层：站点 / 加载态 / 播放状态口径
+    stage/                组件层 C：设计令牌、四态自绘皮肤、焦点守卫、第一批组件
+    shell/                壳状态、顶部一行、根装配与分层 Back
   src/main/res/values/strings.xml
 docs/behavior_tv.md              七条行为规格（永久件副本）
 .github/workflows/build-apk.yml  push / workflow_dispatch 出 debug APK
@@ -57,4 +63,4 @@ docs/behavior_tv.md              七条行为规格（永久件副本）
 
 ## 6. 明确不做
 
-不接四层功能工程（`core` / `business` / `deps`）、不接菜妮丝接口与播放链路、不搬旧仓任何源码、不复活 B5 丢弃件与私有协议兼容、不预设任何页面形态素材。功能成果仍在 `shuixiaqingxin/TV` 的 `main`（`6253ad4`，0.0.25 已验回归基线），本仓一次都没碰过它。
+不接四层功能工程（`core` / `business` / `deps`）、不接菜妮丝接口与播放链路、不搬旧仓任何源码、不复活 B5 丢弃件与私有协议兼容、不复活旧草图与形态层判据；**不搬 owntv 的 GPLv3 composable 源码、不引它的 Core 依赖、不实现它实机页面右侧的「未配置源」胶囊 / 日期 / 状态簇、不做左侧竖条与玻璃模糊**。功能成果仍在 `shuixiaqingxin/TV` 的 `main`（`6253ad4`，0.0.25 已验回归基线），本仓一次都没碰过它。
