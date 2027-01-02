@@ -37,7 +37,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.fongmi.ui.tv.data.AppRepository
 import dev.fongmi.ui.tv.data.Site
 import dev.fongmi.ui.tv.shell.FocusZone
@@ -163,8 +165,11 @@ fun StageNavItem(
     ) {
         Text(
             text = page.label,
-            color = if (selected) StageTokens.OnSurface else StageTokens.OnSurfaceDim,
+            // 字感三件套：字重加粗一档、未选中近纯白但留一丝亮度差、字距略收紧；字号不动。
+            color = if (selected) StageTokens.OnSurface else StageTokens.MenuLabelIdle,
             fontSize = metrics.menuTitleSize,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = (-0.3f).sp,
             maxLines = 1,
         )
     }

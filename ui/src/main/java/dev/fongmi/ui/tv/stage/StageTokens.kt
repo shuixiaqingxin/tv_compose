@@ -22,6 +22,8 @@ object StageTokens {
     val Capsule = Color(0xFF2C323C)
     val OnSurface = Color(0xFFF3F5F9)
     val OnSurfaceDim = Color(0xFF98A2B0)
+    /** 菜单未选中项专用：近纯白但略留亮度差，给选中胶囊留层次；不动 OnSurfaceDim 以免连带内容区。 */
+    val MenuLabelIdle = Color(0xFFE2E7EF)
     val Accent = Color(0xFF63A9F2)
     val Ring = Color(0xFFE7EDF7)
     val Glow = Color(0x5563A9F2)
