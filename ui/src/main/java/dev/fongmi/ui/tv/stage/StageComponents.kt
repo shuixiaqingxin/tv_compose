@@ -164,7 +164,7 @@ fun StageNavItem(
         Text(
             text = page.label,
             color = if (selected) StageTokens.OnSurface else StageTokens.OnSurfaceDim,
-            fontSize = metrics.barTitleSize,
+            fontSize = metrics.menuTitleSize,
             maxLines = 1,
         )
     }

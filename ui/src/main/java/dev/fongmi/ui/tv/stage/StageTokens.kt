@@ -49,11 +49,17 @@ data class StageMetrics(val screenWidth: Dp, val screenHeight: Dp) {
     val chipWidth: Dp get() = fx(150f)
     val clockSlotWidth: Dp get() = fx(120f)
     val navItemPadding: Dp get() = fx(20f)
+    /** 菜单条内部专用间距：与 navGap 拆开，避免调菜单时连带弹层项与内容行。 */
+    val menuGap: Dp get() = fx(22f)
+    /** 弹层项间距 / 内容行间距：不随菜单观感调整。 */
     val navGap: Dp get() = fx(10f)
     val panelInset: Dp get() = fx(28f)
     val panelTopGap: Dp get() = fx(18f)
     val contentPadding: Dp get() = fx(28f)
 
+    /** 菜单项专用字号：TV 十英尺语言里字略收、靠留白与焦点框撑可读性；中文不一步收到 Netflix 比例。 */
+    val menuTitleSize: TextUnit get() = fs(22f)
+    /** 时钟 / 弹层标题字号：不与菜单项联动。 */
     val barTitleSize: TextUnit get() = fs(26f)
     val bodySize: TextUnit get() = fs(24f)
     val captionSize: TextUnit get() = fs(19f)

@@ -83,7 +83,7 @@ fun TopBar(
                     shell.focusZone = FocusZone.CHIP
                 },
             )
-            Spacer(Modifier.width(metrics.navGap))
+            Spacer(Modifier.width(metrics.menuGap))
             Page.entries.forEach { page ->
                 StageNavItem(
                     page = page,
@@ -92,7 +92,7 @@ fun TopBar(
                     requester = shell.targets.menu.getValue(page),
                     onMenuFocused = { shell.onMenuFocused(it) },
                 )
-                if (page != Page.entries.last()) Spacer(Modifier.width(metrics.navGap))
+                if (page != Page.entries.last()) Spacer(Modifier.width(metrics.menuGap))
             }
         }
 
