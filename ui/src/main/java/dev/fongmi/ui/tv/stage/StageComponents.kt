@@ -60,6 +60,8 @@ fun StageSearchGlyph(
     modifier: Modifier = Modifier,
 ) {
     val focused by interaction.collectIsFocusedAsState()
+    // 收回第一张参照图语汇：未聚焦时是**无底纯图标**；聚焦时才套 FX 扫光/外环作焦点反馈（焦点态不动）。
+    val skin = if (focused) Modifier.stageSkin(StageEmphasis.FX, true, metrics = metrics) else Modifier
     Box(
         modifier
             .size(metrics.fx(58f))
@@ -72,7 +74,7 @@ fun StageSearchGlyph(
             }
             // 鼠标单击落焦点；◀ 到 chip 仍是遥控器专属入口，鼠标改由 chip 自身单击落焦点 + 双击打开。
             .stageTapAdapter(requester = requester)
-            .stageSkin(StageEmphasis.FX, focused, metrics = metrics)
+            .then(skin)
             .focusable(interactionSource = interaction),
         contentAlignment = Alignment.Center,
     ) {
@@ -140,6 +142,13 @@ fun StageNavItem(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    // 收回第一张参照图语汇：**未选中且未聚焦的项是纯文字、无圆角底**；
+    // 选中仍是深色胶囊 + 细环，focused 非 selected（120ms 切页节流窗口）仍保留原有焦点态，二者都不改。
+    val skin = if (selected || focused) {
+        Modifier.stageSkin(StageEmphasis.FILLED, focused, selected = selected, metrics = metrics)
+    } else {
+        Modifier
+    }
     Box(
         modifier
             .height(metrics.fx(56f))
@@ -147,7 +156,7 @@ fun StageNavItem(
             .onFocusChanged { if (it.isFocused) onMenuFocused(page) }
             // 不传 onConfirm：单击立即落焦点，R2 ①「焦点即切页」直接生效，不需要双击。
             .stageTapAdapter(requester = requester)
-            .stageSkin(StageEmphasis.FILLED, focused, selected = selected, metrics = metrics)
+            .then(skin)
             .focusable(interactionSource = interaction)
             .padding(horizontal = metrics.navItemPadding),
         contentAlignment = Alignment.Center,
