@@ -9,6 +9,7 @@
 - 方案依据：本地工作区的 `页面方案1_owntv样式.md`（R10 收口版）与 `工程参照结论_owntv与557.md`；**借 owntv 的组件层皮肤与页面内形态，不搬 GPLv3 源码、不追它的锁组版本**。
 - 两个口径：**自己做数据、跑可用**（本仓自建 Repository，假数据走通交互）；**组件层 C**（库焦点能力做底座 + 自绘四种焦点态皮肤）。锁组一行不动。
 - 已完成 §5.0 第一批：顶部一行三件（左上站点 chip ｜ 顶部菜单 ｜ 右上时钟）、焦点两区、▲ 到顶落当前页项、◀ 到 chip 且切完回原菜单项、焦点即切页（120ms 节流）、分层 Back 骨架、300ms 静默窗口、960×540dp 几何令牌、自建 Repository 与站点全 App 联动回显。
+- **B 层鼠标 / 触摸适配**（应用宝无遥控器、只有鼠标时走通验收）：`stage/StageTapAdapter.kt` 用 `pointerInput + detectTapGestures` 落「单击＝落焦点、双击＝OK 确认」，按控件分区接收输入、不全局吞事件。来路是 5.5.7 的 `GestureDetector`（`onSingleTapConfirmed` → onToggle，`onDoubleTap` → `onKeyCenter`），详见 `工程参照结论_owntv与557.md`。菜单项单击即切页（焦点即切页），站点 chip 与弹层项才需双击确认；点弹层遮罩空白处＝关弹层。
 - 后续批次：首页 → 片库 → 直播 → 搜索 → 播放 HUD → 设置；每批装包走一遍遥控器。完成线为候选 B（页面层验完 + 对接接口留好 + 跨页总验收四项），闸门过了才回 `TV` 对接。
 - 唯一带过来的永久约束是 `docs/behavior_tv.md` 的**七条 TV 交互行为规格**（D-pad 焦点、长按误触、seek 合并、缓冲前隐藏定位预览、双击开菜单、960×540dp 基准、返回键语义）；layout / theme / 焦点框 / 配色 token 不从旧阶段移植。
 
@@ -46,7 +47,7 @@ ui/                               application 模块（模块名对齐旧功能�
   src/main/java/dev/fongmi/ui/tv/
     MainActivity.kt       入口，挂 shell/TvApp
     data/AppRepository.kt 自建数据层：站点 / 加载态 / 播放状态口径
-    stage/                组件层 C：设计令牌、四态自绘皮肤、焦点守卫、第一批组件
+    stage/                组件层 C：设计令牌、四态自绘皮肤、焦点守卫、B 层鼠标适配、第一批组件
     shell/                壳状态、顶部一行、根装配与分层 Back
   src/main/res/values/strings.xml
 docs/behavior_tv.md              七条行为规格（永久件副本）
@@ -60,6 +61,7 @@ docs/behavior_tv.md              七条行为规格（永久件副本）
 - 沙盒无 Android SDK / Gradle 编译链，不能本地 `assemble`；`on: push` 触发 GitHub Actions：`sdkmanager` 现拉 `platforms;android-37.0` + `build-tools;36.0.0` → `gradle :ui:assembleDebug` → 上传 `fongmi-tv-pages-debug`。
 - 首次出包就是这条 Compose 编译链的判官，红了按 workflow 的「失败日志 artifact 名带首个错误行」通道定位，只改接线不改方案。
 - 真机行为（七条行为规格、D-pad、焦点态等）要等界面方案定了、本地装包实测，CI 全绿不替代。
+- 应用宝只有鼠标时按 B 层口径走：单击落焦点（菜单项单击即切页）、双击＝OK 确认（站点 chip 开弹层、弹层项选站点）、点遮罩空白处关弹层；这是**新增的验收口径**，不替代遥控器那遍 D-pad / ▲ / ◀ / Back 验证。
 
 ## 6. 明确不做
 

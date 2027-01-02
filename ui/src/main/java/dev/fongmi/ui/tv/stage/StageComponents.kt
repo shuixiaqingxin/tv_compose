@@ -55,6 +55,7 @@ private fun isOkDown(ev: androidx.compose.ui.input.key.KeyEvent): Boolean =
 fun StageSearchGlyph(
     metrics: StageMetrics,
     interaction: MutableInteractionSource,
+    requester: FocusRequester,
     onLeftEdge: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -62,12 +63,15 @@ fun StageSearchGlyph(
     Box(
         modifier
             .size(metrics.fx(58f))
+            .focusRequester(requester)
             .onPreviewKeyEvent { ev ->
                 // ◀ 专属入口：只在最左项生效，不被内容区吞掉；不与菜单横移序列混用。
                 if (ev.type == KeyEventType.KeyDown && ev.key == Key.DirectionLeft) {
                     onLeftEdge(); true
                 } else false
             }
+            // 鼠标单击落焦点；◀ 到 chip 仍是遥控器专属入口，鼠标改由 chip 自身单击落焦点 + 双击打开。
+            .stageTapAdapter(requester = requester)
             .stageSkin(StageEmphasis.FX, focused, metrics = metrics)
             .focusable(interactionSource = interaction),
         contentAlignment = Alignment.Center,
@@ -106,6 +110,8 @@ fun StageSitePill(
             .focusRequester(requester)
             .onFocusChanged { if (it.isFocused) onZone(FocusZone.CHIP) }
             .onPreviewKeyEvent { ev -> if (isOkDown(ev)) { onOpen(); true } else false }
+            // R8：chip 获焦不切页；鼠标单击只落焦点，双击才等价于 OK 打开站点弹层。
+            .stageTapAdapter(requester = requester, onConfirm = onOpen)
             .stageSkin(StageEmphasis.PRIMARY, focused, metrics = metrics)
             .focusable(interactionSource = interaction),
         contentAlignment = Alignment.Center,
@@ -139,6 +145,8 @@ fun StageNavItem(
             .height(metrics.fx(56f))
             .focusRequester(requester)
             .onFocusChanged { if (it.isFocused) onMenuFocused(page) }
+            // 不传 onConfirm：单击立即落焦点，R2 ①「焦点即切页」直接生效，不需要双击。
+            .stageTapAdapter(requester = requester)
             .stageSkin(StageEmphasis.FILLED, focused, selected = selected, metrics = metrics)
             .focusable(interactionSource = interaction)
             .padding(horizontal = metrics.navItemPadding),
@@ -211,6 +219,8 @@ fun StageContentAnchor(
                     onUp(); true
                 } else false
             }
+            // 单击落焦点进内容区；▲ 到顶回当前页菜单项仍是遥控器路径。
+            .stageTapAdapter(requester = requester)
             .stageSkin(StageEmphasis.POSTER, focused, metrics = metrics)
             .focusable(interactionSource = interaction),
         contentAlignment = Alignment.Center,
@@ -243,6 +253,8 @@ fun StageSiteSheet(
             .background(Color(0xCC05070A))
             .focusGroup()
             .trapFocusExit()
+            // 鼠标分区：点遮罩空白处＝Back 分层里的「关弹层」；点弹层项由子控件优先消费，不会误关。
+            .stageTapAdapter(onTapExtra = onDismiss)
             .onPreviewKeyEvent { ev ->
                 when {
                     guard(ev) -> true
@@ -288,14 +300,18 @@ private fun StageSheetItem(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    var m = Modifier
+    val localRequester = remember { FocusRequester() }
+    val effective = requester ?: localRequester
+    val m = Modifier
         .fillMaxWidth()
         .height(metrics.fx(56f))
+        .focusRequester(effective)
         .onFocusChanged { if (it.isFocused) onZone(FocusZone.SHEET) }
         .onPreviewKeyEvent { ev -> if (isOkDown(ev)) { onPicked(site.id); true } else false }
+        // 单击落焦点（不选中），双击＝OK 确认选站点，与 300ms 静默窗口的防误触精神一致。
+        .stageTapAdapter(requester = effective, onConfirm = { onPicked(site.id) })
         .stageSkin(StageEmphasis.FILLED, focused, selected = selected, metrics = metrics)
         .focusable(interactionSource = interaction)
-    if (requester != null) m = m.focusRequester(requester)
     Box(m.padding(horizontal = metrics.navItemPadding), contentAlignment = Alignment.CenterStart) {
         Text(text = site.name, color = StageTokens.OnSurface, fontSize = metrics.bodySize)
     }

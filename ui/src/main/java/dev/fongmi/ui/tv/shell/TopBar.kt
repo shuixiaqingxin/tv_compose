@@ -38,6 +38,7 @@ fun TopBar(
     modifier: Modifier = Modifier,
 ) {
     val searchInteraction = remember { MutableInteractionSource() }
+    val searchRequester = remember { FocusRequester() }
     Row(
         modifier
             .fillMaxWidth()
@@ -75,6 +76,7 @@ fun TopBar(
             StageSearchGlyph(
                 metrics = metrics,
                 interaction = searchInteraction,
+                requester = searchRequester,
                 onLeftEdge = {
                     shell.originPage = shell.focusedMenu
                     shell.targets.chip.requestFocus()
